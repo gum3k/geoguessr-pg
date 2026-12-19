@@ -24,7 +24,13 @@
 #show table: set par(justify: false)
 #show raw: set text(size: 9.5pt)
 
-#let braki(t) = highlight(fill: rgb("#ffe58a"), t)
+// Repo jest publiczne, więc numerów indeksów tu nie ma. Wersję do oddania z numerami tworzy:
+// typst compile --input indeksy="nr1,nr2,nr3" etap1.typ etap1-do-oddania.pdf
+#let zespol = ("Adrian Szwaczyk", "Juliusz Radziszewski", "Sebastian Kwaśniak")
+#let indeksy = sys.inputs.at("indeksy", default: none)
+#let sklad = if indeksy == none { zespol.join(", ") } else {
+  zespol.zip(indeksy.split(","), exact: true).map(((osoba, nr)) => box[#osoba (#nr)]).join(", ")
+}
 
 // Wykłady: W(część, slajd)
 #let W(c, s) = [\[W#c, s. #s\]]
@@ -110,7 +116,7 @@
   stroke: 0.5pt + luma(160), inset: 6pt,
   [*Przedmiot*], [Zarządzanie ewolucją systemów informacyjnych], [*Prowadzący*], [Andrzej Wardziński],
   [*Zespół*], [B4], [*Wersja*], [#wersja z #data],
-  [*Skład zespołu*], table.cell(colspan: 3, braki[do uzupełnienia: imiona i nazwiska członków zespołu]),
+  [*Skład zespołu*], table.cell(colspan: 3, sklad),
   [*Kategorie*], table.cell(colspan: 3)[3b: zmiana aplikacji na wdrażaną w kontenerach; 4c: zarządzanie różnicami konfiguracji kontenerów między środowiskami],
 )
 
@@ -156,7 +162,7 @@ Klient korzysta z serwera na dwa sposoby. Przez REST loguje się, pobiera lokacj
 - *Uruchamianie.* Skrypty `.bat` instalują zależności i otwierają dwa okna: serwer pod `nodemon` i serwer deweloperski Create React App. Działają tylko w systemie Windows i wymagają zainstalowanego Node.js oraz lokalnych plików z konfiguracją i kluczem Google.
 - *Środowiska.* Istnieje tylko uruchomienie lokalne. Aplikacja nie ma środowiska produkcyjnego, a wszystkie lokalne kopie łączą się z tą samą bazą w Supabase. Błąd podczas pracy nad kodem może więc naruszyć wspólne dane.
 - *Wydania.* Nie ma numerów wersji, pipeline'u ani zapisu, jaka wersja u kogo działa. Nie ma też działających testów automatycznych, więc poprawność sprawdza się ręcznie.
-- *Zespół i zasady.* Kod powstał w projekcie grupowym między październikiem 2024 a majem 2025 (174 commity) i leży w publicznym repozytorium na GitHubie #link("https://github.com/gum3k/geoguessr-pg")[`gum3k/geoguessr-pg`]. Zmiany trafiają do gałęzi `main` przez pull requesty, a zadania są na tablicy Trello: GGPG i GGZESI dotyczą aplikacji, ZESI raportów. Zmiany w kodzie sprawdza inna osoba niż autor. Nie ma osobnego administratora.
+- *Zespół i zasady.* Kod powstał w projekcie grupowym między październikiem 2024 a majem 2025 (174 commity) i leży w publicznym repozytorium na GitHubie #link("https://github.com/gum3k/geoguessr-pg")[`gum3k/geoguessr-pg`]. Zmiany trafiają do gałęzi `main` przez pull requesty, a zadania są na tablicy Trello: GGPG i GGZESI dotyczą aplikacji, ZESI raportów. Zmiany w kodzie sprawdza inna osoba niż autor. Zmianę wprowadza trzyosobowy zespół B4, bez osobnego administratora.
 
 == Cechy systemu istotne dla zmiany <cechy>
 
