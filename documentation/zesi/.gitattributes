@@ -1,0 +1,2 @@
+# PDF to plik binarny: bez tego git zmieniałby w nim końce linii
+*.pdf binary
