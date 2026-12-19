@@ -108,7 +108,7 @@
   stroke: 0.5pt + luma(160), inset: 6pt,
   [*Przedmiot*], [Zarządzanie ewolucją systemów informacyjnych], [*Prowadzący*], [Andrzej Wardziński],
   [*Zespół*], [B4], [*Wersja*], [#wersja z #data],
-  [*Skład zespołu*], table.cell(colspan: 3)[Adrian Szwaczyk, Juliusz Radziszewski, Sebastian Kwaśniak],
+  [*Skład zespołu*], table.cell(colspan: 3)[Adrian Szwaczyk (193233), Juliusz Radziszewski (193504), \ Sebastian Kwaśniak (188807)],
   [*Kategorie*], table.cell(colspan: 3)[3b: zmiana aplikacji na wdrażaną w kontenerach; 4c: zarządzanie różnicami konfiguracji kontenerów między środowiskami],
 )
 
