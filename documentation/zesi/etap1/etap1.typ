@@ -24,14 +24,6 @@
 #show table: set par(justify: false)
 #show raw: set text(size: 9.5pt)
 
-// Repo jest publiczne, więc numerów indeksów tu nie ma. Wersję do oddania z numerami tworzy:
-// typst compile --input indeksy="nr1,nr2,nr3" etap1.typ etap1-do-oddania.pdf
-#let zespol = ("Adrian Szwaczyk", "Juliusz Radziszewski", "Sebastian Kwaśniak")
-#let indeksy = sys.inputs.at("indeksy", default: none)
-#let sklad = if indeksy == none { zespol.join(", ") } else {
-  zespol.zip(indeksy.split(","), exact: true).map(((osoba, nr)) => box[#osoba (#nr)]).join(", ")
-}
-
 // Wykłady: W(część, slajd)
 #let W(c, s) = [\[W#c, s. #s\]]
 
@@ -116,7 +108,7 @@
   stroke: 0.5pt + luma(160), inset: 6pt,
   [*Przedmiot*], [Zarządzanie ewolucją systemów informacyjnych], [*Prowadzący*], [Andrzej Wardziński],
   [*Zespół*], [B4], [*Wersja*], [#wersja z #data],
-  [*Skład zespołu*], table.cell(colspan: 3, sklad),
+  [*Skład zespołu*], table.cell(colspan: 3)[Adrian Szwaczyk, Juliusz Radziszewski, Sebastian Kwaśniak],
   [*Kategorie*], table.cell(colspan: 3)[3b: zmiana aplikacji na wdrażaną w kontenerach; 4c: zarządzanie różnicami konfiguracji kontenerów między środowiskami],
 )
 
