@@ -1,6 +1,6 @@
 ---
 name: opis-pr
-description: Użyj, gdy użytkownik chce utworzyć pull request albo przygotować, uzupełnić lub sprawdzić jego opis, oraz gdy sam tworzysz PR w tym repozytorium. Opis ma być zrozumiały dla osoby, która nie pisała zmiany, i wskazywać kartę GGPG, decyzje, sposób sprawdzenia i zależne PR.
+description: Użyj, gdy użytkownik chce utworzyć pull request albo przygotować, uzupełnić lub sprawdzić jego opis, oraz gdy sam tworzysz PR w tym repozytorium. Opis ma być zrozumiały dla osoby, która nie pisała zmiany, i wskazywać kartę (GGPG, GGZESI albo ZESI), decyzje, sposób sprawdzenia i zależne PR.
 ---
 
 # Opis pull requesta
@@ -10,15 +10,19 @@ Karty: tablica Trello „Geoguessr PG” (https://trello.com/b/gN2UrJeC). Decyzj
 
 ## Zasady
 
-1. **Karta.** Tytuł PR i każdy commit zaczynają się od numeru karty: `GGPG-5 Zapis punktów po upływie czasu`.
+1. **Karta.** Tytuł PR i każdy commit zaczynają się od oznaczenia karty: `GGPG-5 Zapis punktów po upływie czasu`.
+   Rodzaje `GGPG`, `GGZESI` i `ZESI` opisuje główny `CLAUDE.md`.
    Gałąź: `ggpg-5-zapis-punktow`. Nie ma karty → najpierw ją załóż (skill `karty-trello`).
 2. **Dla innej osoby.** Ktoś, kto nie pisał kodu, ma z opisu zrozumieć cel i skutki. Pisz po polsku i prostym językiem.
 3. **Tylko prawda.** Nie opisuj niczego, czego nie ma w zmianie. Podaj, co naprawdę uruchomiono i z jakim wynikiem,
    oraz czego nie sprawdzono.
 4. **Repo jest publiczne.** Bez haseł, kluczy i tokenów. Przy poprawkach bezpieczeństwa napisz, co zostało zabezpieczone,
    bez instrukcji wykorzystania luki. Szczegóły zostają na karcie.
-5. **Recenzent** to ktoś inny niż autor. Gdy nie wiesz kto, zapytaj użytkownika.
-6. **Scala człowiek.** Nie scalaj PR i nie włączaj automatycznego scalania.
+5. **Recenzent.** PR `GGPG` i `GGZESI` musi sprawdzić ktoś inny niż autor. Gdy nie wiesz kto, zapytaj użytkownika.
+   PR `ZESI` nie wymaga review.
+6. **Scalanie.** PR `GGPG` i `GGZESI` scala człowiek po review. Nie scalaj ich i nie włączaj automatycznego scalania.
+   PR `ZESI` możesz scalić od razu, ale najpierw sprawdź przez `gh pr diff <nr> --name-only`, że każdy plik leży
+   w `documentation/zesi`. Jeśli nie, to nie jest PR `ZESI`.
 
 ## Kroki
 
@@ -35,7 +39,7 @@ Sekcję, która nic nie wnosi, pomiń. Wyjątkiem są „Jak sprawdzić” i „
 
 ```markdown
 ## Zadanie
-[GGPG-N](<link do karty>): jedno zdanie, po co ta zmiana.
+[<oznaczenie>-N](<link do karty>): jedno zdanie, po co ta zmiana.
 
 ## Co się zmienia
 - Co działa inaczej niż wcześniej, z punktu widzenia gracza albo zespołu.

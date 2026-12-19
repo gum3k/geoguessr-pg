@@ -1,6 +1,6 @@
 ---
 name: karty-trello
-description: Użyj, gdy użytkownik chce założyć, uzupełnić lub podzielić zadania na tablicy Trello „Geoguessr PG” (tickety GGPG), także na podstawie notatek, transkrypcji spotkania, zgłoszonego błędu albo przeglądu kodu. Najpierw lista proponowanych kart, zapis na Trello po zgodzie użytkownika.
+description: Użyj, gdy użytkownik chce założyć, uzupełnić lub podzielić zadania na tablicy Trello „Geoguessr PG” (tickety GGPG, GGZESI i ZESI), także na podstawie notatek, transkrypcji spotkania, zgłoszonego błędu albo przeglądu kodu. Najpierw lista proponowanych kart, zapis na Trello po zgodzie użytkownika.
 ---
 
 # Karty na Trello
@@ -13,10 +13,19 @@ description: Użyj, gdy użytkownik chce założyć, uzupełnić lub podzielić 
 - Dostęp: konektor Trello. Gdy go nie ma, podaj użytkownikowi gotową treść kart do wklejenia.
 - Etykiet nie używamy.
 
-## Numer karty
+## Oznaczenie i numer karty
 
-Nazwa ma postać `GGPG-N: co zrobić`, gdzie `N` to numer nadany przez Trello. Widać go na początku ostatniej części adresu karty:
-`trello.com/c/<id>/25-…` oznacza GGPG-25. Numer jest znany dopiero po utworzeniu karty, więc:
+Wybierz rodzaj zadania:
+
+- `GGPG`: aplikacja, niezależnie od ZESI,
+- `GGZESI`: aplikacja, w ramach projektu z przedmiotu ZESI,
+- `ZESI`: tylko raporty i prezentacja na ZESI, bez zmian w kodzie.
+
+Zadanie, które zmienia i kod, i raport, podziel na dwie karty. Karty `GGZESI` i `ZESI` mają termin. Terminy etapów ZESI
+wynikają z instrukcji przedmiotu, a pozostałe oznacz w opisie jako wewnętrzne.
+
+Nazwa ma postać `GGPG-N: co zrobić`, gdzie `N` to numer nadany przez Trello, wspólny dla wszystkich rodzajów.
+Widać go na początku ostatniej części adresu karty: `trello.com/c/<id>/25-…` oznacza GGPG-25. Numer jest znany dopiero po utworzeniu karty, więc:
 
 1. Utwórz kartę z nazwą bez numeru.
 2. Odczytaj numer z adresu.
@@ -49,7 +58,7 @@ Co jest nie tak albo czego brakuje i kogo to dotyczy. Potwierdzone testem / wyni
 - sprawdzalny warunek
 
 Pliki: `…`
-Zależy od: GGPG-N
+Zależy od: <oznaczenie>-N
 ```
 
 Pomiń ostatnie linie, jeśli nic nie wnoszą. Nowe ustalenia dopisuj na końcu opisu jako „Ustalenia DD.MM”.

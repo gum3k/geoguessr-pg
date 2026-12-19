@@ -7,8 +7,12 @@ Format wpisu: **data, decyzja** (karta), powód, a jeśli była, odrzucona alter
 
 ## Dziennik
 
-- **19.12.2026, zadania prowadzimy na tablicy Trello „Geoguessr PG” z numerami `GGPG-N`.** Wyniki przeglądu kodu
-  to karty GGPG-1 do GGPG-24.
+- **20.12.2026, trzy rodzaje zadań: `GGPG`, `GGZESI` i `ZESI`.** GGPG to aplikacja, GGZESI to aplikacja w ramach projektu
+  z ZESI, a ZESI to same raporty, zawsze w `documentation/zesi`. Numeracja jest wspólna, z Trello. GGPG i GGZESI wymagają
+  review, a ZESI nie, bo nie zmienia kodu.
+- **20.12.2026, dokumenty na ZESI piszemy w Typst** (ZESI-26) i trzymamy w repo razem ze skompilowanym PDF.
+- **19.12.2026, zadania prowadzimy na tablicy Trello „Geoguessr PG” z numerami `GGPG-N`** (zmienione 20.12.2026: doszły
+  `GGZESI-N` i `ZESI-N`). Wyniki przeglądu kodu to karty GGPG-1 do GGPG-24.
 
 ## Otwarte pytania
 

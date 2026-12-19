@@ -12,15 +12,29 @@ Decyzje zespołu i otwarte pytania:
 1. **Zacznij od karty.** Zadania są na tablicy Trello „Geoguessr PG” (https://trello.com/b/gN2UrJeC), osobnego pliku
    z planem nie prowadzimy. Przed pracą przeczytaj opis karty i komentarze. Nie ma karty → załóż ją według skilla `karty-trello`.
 2. **Osobna gałąź na każde zadanie**, od aktualnego `main`. Nie commituj na `main`.
-3. **Numer `GGPG-N`** stoi na początku nazwy karty, commita i tytułu PR (`GGPG-5 Zapis punktów po upływie czasu`),
-   a w nazwie gałęzi małymi literami (`ggpg-5-zapis-punktow`). Nie pisz `#5`, bo na GitHubie oznacza to PR nr 5.
-4. **Pull requesty** opisuj według skilla `opis-pr`. Scala człowiek, nie agent.
+3. **Oznaczenie zadania** (tabela niżej) z numerem karty stoi na początku nazwy karty, commita i tytułu PR
+   (`GGPG-5 Zapis punktów po upływie czasu`), a w nazwie gałęzi małymi literami (`ggpg-5-zapis-punktow`).
+   Nie pisz `#5`, bo na GitHubie oznacza to PR nr 5.
+4. **Pull requesty** opisuj według skilla `opis-pr`. PR `GGPG` i `GGZESI` wymagają review i scala je człowiek.
+   PR `ZESI` nie wymaga review i możesz go scalić od razu.
 5. **Karty przenosisz sam:** start pracy → „In Progress”, scalony PR → „Done”. Po otwarciu PR dopisz link do niego
    na końcu opisu karty. Bez dostępu do Trello powiedz użytkownikowi, którą kartę i dokąd przenieść.
 6. **Decyzje.** Pracuj zgodnie z `docs/decyzje.md`. Gdy kod albo polecenie im przeczy, powiedz o tym przed zmianą.
    Nową decyzję dopisz tam w tym samym PR.
 7. **Zmieniasz zachowanie → popraw `CLAUDE.md` folderu**, którego to dotyczy, w tym samym PR.
 8. **Trzymaj się zakresu karty.** Inne zauważone problemy zgłoś jako propozycję nowej karty.
+
+## Rodzaje zadań
+
+| Oznaczenie | Czego dotyczy | Review |
+|---|---|---|
+| `GGPG-N` | aplikacja, niezależnie od ZESI | wymagane |
+| `GGZESI-N` | aplikacja, w ramach projektu z przedmiotu ZESI (kontenery, środowiska, pipeline) | wymagane |
+| `ZESI-N` | tylko raporty i prezentacja na ZESI, bez zmian w kodzie | niewymagane |
+
+- `N` to numer karty z Trello, wspólny dla wszystkich rodzajów. Po GGPG-25 jest więc ZESI-26, a nie ZESI-1.
+- PR `ZESI` zmienia wyłącznie pliki w `documentation/zesi`. Jeśli zmiana wychodzi poza ten folder, podziel ją na dwa PR.
+- Dokumenty ZESI piszemy w Typst. Po każdej zmianie pliku `.typ` skompiluj go do PDF w tym samym folderze i dodaj oba pliki.
 
 ## Bezpieczeństwo
 
