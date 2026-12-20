@@ -169,7 +169,7 @@ Samo dopisanie plików `Dockerfile` nie wystarczy. @konsekwencje pokazuje cechy 
     [Baza danych], [Schematu nie ma w repozytorium. Serwer ma jedno połączenie z bazą, bez ponawiania. Zawsze używa TLS, ale nie weryfikuje certyfikatu (`rejectUnauthorized: false`).], [Pusty kontener PostgreSQL nie wystarczy. Trzeba pobrać schemat z obecnej bazy, dodać ponawianie połączenia, wyłączyć TLS w DEV i włączyć weryfikację certyfikatu na PROD #Z("pgssl", "dump").],
     [Pliki map], [Gra potrzebuje ok. 8 MB plików CSV i miniatur. Obok leży ok. 150 MB plików roboczych generatora, w tym śledzone w git `points.csv` i `locations.html` (ok. 143 MB).], [Pliki robocze trzeba pominąć w `.dockerignore` (`**/points.csv`, `**/locations.html`), zostawiając `locations.csv` #Z("best").],
     [Zależności npm], [Pliki `package-lock.json` są pomijane przez git. `@testing-library/react` 13 wymaga Reacta 18, a projekt używa 19.], [Ten sam commit może dać różne obrazy. Pliki trzeba dodać do repozytorium i instalować przez `npm ci` #Z("npmci"), w kliencie z opcją `legacy-peer-deps`, bo inaczej instalacja kończy się błędem ERESOLVE.],
-    [Dane poufne], [Aplikacja potrzebuje adresu bazy z hasłem, klucza podpisującego tokeny i klucza Google. Adres bazy z hasłem jest w repozytorium, a `JWT_SECRET` nie jest ustawiony, więc działa domyślna wartość z kodu.], [Nie mogą trafić do obrazu ani repozytorium #W(5, 22). Przed wdrożeniem na PROD trzeba wymienić ujawnione wartości i usunąć domyślny `JWT_SECRET`. Każde środowisko dostaje własne. Klucz Google i tak trafia do przeglądarki, więc chronią go ograniczenia #Z("gmaps").],
+    [Dane poufne], [Aplikacja potrzebuje adresu bazy z hasłem, klucza podpisującego tokeny i klucza Google. Adres bazy z hasłem jest w repozytorium, a `JWT_SECRET` nie jest ustawiony, więc działa domyślna wartość z kodu.], [Nie mogą trafić do obrazu ani repozytorium #W(5, 22). Ujawnione hasło do bazy wymieniamy od razu, a przed wdrożeniem na PROD usuwamy domyślny `JWT_SECRET`. Każde środowisko dostaje własne. Klucz Google i tak trafia do przeglądarki, więc chronią go ograniczenia #Z("gmaps").],
   ),
   caption: [Cechy systemu i ich wpływ na zmianę],
 ) <konsekwencje>
@@ -231,7 +231,7 @@ To utrzymanie zapobiegawcze, czyli dostosowanie do standardów bez zmian funkcjo
     table.header([*Warstwa*], [*Stan obecny*], [*Stan docelowy*], [*Działanie*]),
     [Aplikacja], [Adresy, port, CORS i TLS wpisane w kod], [Ustawienia podawane z zewnątrz, klient używa ścieżek względnych], [*Zmienić:* konfiguracja serwera, 12 adresów w kliencie. *Dodać:* adres kontrolny (_health check_), który sprawdza też bazę],
     [Dane], [Schemat tylko w Supabase, jedna baza dla wszystkich], [Schemat w repozytorium, osobna baza DEV z danymi testowymi, baza Supabase tylko dla PROD], [*Dodać:* skrypt tworzący schemat w kontenerze DEV #Z("pgimg"). *Utrzymać:* schemat i dane w Supabase],
-    [Technologia], [Node.js instalowany ręcznie, skrypty `.bat`], [Dwa obrazy Docker i Docker Compose: część wspólna i osobny plik dla środowiska #Z("merge"). Osobny nginx zamiast plików z Expressa: wymiana klienta nie przerywa gier], [*Dodać:* wieloetapowe `Dockerfile` #Z("multi"), pliki Compose, `.dockerignore`. *Usunąć:* skrypty `.bat`, dopiero po udanej zmianie],
+    [Technologia], [Node.js instalowany ręcznie, skrypty `.bat`], [Dwa obrazy Docker i Docker Compose: część wspólna i osobny plik dla środowiska #Z("merge")], [*Dodać:* wieloetapowe `Dockerfile` #Z("multi"), pliki Compose, `.dockerignore`. *Usunąć:* skrypty `.bat`, dopiero po udanej zmianie],
     [Proces], [Brak wersji, testów i pipeline'u], [GitHub Actions: budowa, testy, skan, DEV, zatwierdzenie, PROD], [*Dodać:* podstawowe testy automatyczne serwera, pipeline, test kontrolny po wdrożeniu, wycofanie wersji, instrukcja dla zespołu],
   ),
   caption: [Analiza luk],
@@ -266,7 +266,7 @@ Zatwierdzanie wdrożeń i osobne sekrety zapewniają środowiska GitHub (_enviro
 - Przed każdym wdrożeniem na PROD wykonamy własną kopię bazy.
 - Wycofanie polega na ponownym uruchomieniu poprzednich obrazów #Z("rel"). Schemat PROD się nie zmienia, więc nie wymaga ono cofania danych. Utracone dane odtwarzamy z kopii.
 - Wdrożenie może przerwać trwające gry, dlatego na PROD wykonujemy je w zapowiedzianym oknie.
-- Miejsce uruchomienia PROD (serwer z Dockerem) wybierzemy w Etapie 2. Bez niego nie zmierzymy K2–K5, K7 i K8.
+- Miejsce uruchomienia PROD (serwer z Dockerem) wybierzemy w Etapie 2. Na tym serwerze działa też DEV, więc bez niego nie zmierzymy K2–K8. Jeśli serwera nie będzie, uruchomimy DEV i PROD jako dwa osobne zestawy kontenerów na jednym komputerze i tam zmierzymy te kryteria. Pipeline nie wdroży wtedy obrazów sam, więc K3 spełnimy tylko częściowo.
 
 == Kryteria sukcesu
 
