@@ -271,7 +271,7 @@ Zatwierdzanie wdrożeń i osobne sekrety zapewniają środowiska GitHub (_enviro
 == Kryteria sukcesu
 
 #show figure.where(kind: table): set block(breakable: true)
-Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spełnione. Wartości progowe są celami przyjętymi przez zespół, a obecne czasy uruchomienia i wdrożenia zmierzymy przed zmianą. K5 nawiązuje do miary DORA: czasu odtworzenia po nieudanym wdrożeniu #Z("dora") #W(6, 21). K3 mierzy tylko czas do DEV, więc nie jest miarą DORA, która sięga produkcji.
+Zmiana kończy się sukcesem, gdy spełnione są wszystkie *obowiązkowe* kryteria z @sukces[tabeli]. K5 i K9 są *opcjonalne* (ustalenie z konsultacji), więc ich brak nie przekreśla zmiany. Wartości progowe są celami przyjętymi przez zespół, a obecne czasy uruchomienia i wdrożenia zmierzymy przed zmianą. K5 nawiązuje do miary DORA: czasu odtworzenia po nieudanym wdrożeniu #Z("dora") #W(6, 21). K3 mierzy tylko czas do DEV, więc nie jest miarą DORA, która sięga produkcji.
 
 #figure(
   tabela(
@@ -281,11 +281,11 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
     [K2], [Na DEV i PROD działają *identyczne obrazy*, a różnice są tylko takie jak w @srodowiska[tabeli].], [Porównanie skrótów obrazów obu środowisk i przegląd plików konfiguracji.],
     [K3], [*3 kolejne* wdrożenia przechodzą od scalenia do działającego DEV na serwerze w *≤ 15 minut*, a na PROD trafiają bez ręcznych poleceń poza zatwierdzeniem.], [Czasy i logi z GitHub Actions.],
     [K4], [Aplikacja działa jak przed zmianą: *100%* scenariuszy regresji, które przechodziły wcześniej.], [Sześć scenariuszy: rejestracja, logowanie, gra jednoosobowa, gra dwóch graczy z upływem czasu, profil, historia. Wynik zapisujemy przed zmianą i porównujemy po niej na DEV i PROD. Na PROD używamy kont testowych i potem usuwamy ich dane.],
-    [K5], [Powrót do poprzedniej wersji trwa *≤ 5 minut*.], [Próba na DEV i na PROD: czas od uruchomienia wycofania do zaliczonego testu kontrolnego.],
+    [K5], [_Opcjonalne._ Powrót do poprzedniej wersji trwa *≤ 5 minut*.], [Próba na DEV i na PROD: czas od uruchomienia wycofania do zaliczonego testu kontrolnego.],
     [K6], [Błędna wersja *nie trafia na PROD*.], [Celowe wdrożenie wersji, która nie łączy się z bazą: adres kontrolny zgłasza błąd, a pipeline zatrzymuje się na DEV.],
     [K7], [Przerwa w działaniu PROD podczas wdrożenia trwa *≤ 2 minuty*.], [Odpytywanie adresu kontrolnego co 5 sekund w czasie wdrożenia.],
     [K8], [Żadne dane PROD *nie giną ani się nie zmieniają*.], [Liczba wierszy i suma kontrolna zawartości 5 tabel przed i po wdrożeniu oraz wycofaniu, przy zatrzymanym ruchu.],
-    [K9], [*0 danych poufnych* w obrazach i plikach repozytorium, a ujawnione wcześniej *nie działają*.], [Skan Gitleaks i Trivy w pipeline #Z("gitleaks", "trivy"), próba użycia starych wartości.],
+    [K9], [_Opcjonalne._ *0 danych poufnych* w obrazach i plikach repozytorium, a ujawnione wcześniej *nie działają*.], [Skan Gitleaks i Trivy w pipeline #Z("gitleaks", "trivy"), próba użycia starych wartości.],
   ),
   caption: [Mierzalne kryteria sukcesu],
 ) <sukces>
@@ -297,7 +297,7 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
 - nie przejdzie test kontrolny albo którykolwiek scenariusz z K4,
 - wystąpi utrata danych (wtedy odtwarzamy je też z kopii) lub ujawnienie danych poufnych (wtedy je wymieniamy).
 
-*Cała zmiana jest nieudana*, gdy do końca projektu nie uda się spełnić któregoś z kryteriów K2, K4, K5, K6, K8 lub K9. Dotyczą one poprawności, danych i możliwości powrotu, więc bez nich nowy proces byłby gorszy od obecnego. Wracamy wtedy do uruchamiania skryptami `.bat`, które do tego czasu zostają w repozytorium, a przyczyny opisujemy w raporcie końcowym.
+*Cała zmiana jest nieudana*, gdy do końca projektu nie uda się spełnić któregoś z kryteriów K2, K4, K6 lub K8. Dotyczą one poprawności i danych, więc bez nich nowy proces byłby gorszy od obecnego. Wracamy wtedy do uruchamiania skryptami `.bat`, które do tego czasu zostają w repozytorium, a przyczyny opisujemy w raporcie końcowym.
 
 *Sukces jest częściowy*, gdy nie są spełnione tylko progi czasowe lub liczbowe z K1, K3 lub K7. Nowy proces może wtedy zostać, z opisanymi ograniczeniami.
 
