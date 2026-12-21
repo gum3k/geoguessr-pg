@@ -95,7 +95,7 @@ z GitHub Student Developer Pack [11] i certyfikat HTTPS z Let's Encrypt [12].
    - dopisać adres PROD do ograniczeń klucza Google Maps.
 6. **Sekrety:** adres bazy, klucz tokenów i klucz Google trzymać na serwerze, a klucz SSH w ustawieniach GitHuba. Nigdy w repo.
 7. **Aplikacja i pipeline:** karty GGZESI-32 do GGZESI-36.
-8. **Próba i pomiary K1–K9:** GGZESI-37. Po zakończeniu projektu usunąć maszynę.
+8. **Próba i pomiary K1–K9 (K5 i K9 opcjonalne):** GGZESI-37. Po zakończeniu projektu usunąć maszynę.
 
 ## Źródła
 
