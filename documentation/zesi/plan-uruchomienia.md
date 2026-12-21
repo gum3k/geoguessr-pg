@@ -27,18 +27,22 @@ Serwer (VPS) z Dockerem
 Supabase (baza PROD)
 ```
 
-| | DEV | PROD |
-|---|---|---|
-| Gdzie | ten sam serwer, osobny zestaw kontenerów; do pracy także na własnym komputerze | serwer |
-| Baza | PostgreSQL w kontenerze, dane testowe | Supabase |
-| Kto uruchamia wdrożenie | pipeline po scaleniu do `main` | pipeline po zatwierdzeniu przez człowieka |
+| | Środowisko lokalne | DEV | PROD |
+|---|---|---|---|
+| Gdzie | komputer każdego z nas | serwer, osobny zestaw kontenerów | ten sam serwer |
+| Po co | praca nad kodem przed PR | pierwsze sprawdzenie scalonej wersji | prawdziwi gracze |
+| Baza | PostgreSQL w kontenerze, dane testowe | PostgreSQL w kontenerze, dane testowe | Supabase |
+| Kto uruchamia | programista (`docker compose up`) | pipeline po scaleniu do `main` | pipeline po zatwierdzeniu przez człowieka |
+
+Wszędzie działają te same obrazy i pliki Compose, a różni się tylko konfiguracja. Środowisko lokalne nie jest etapem
+procesu wydania, bo nikt na nie nie wdraża.
 
 ## Multiplayer na kilku urządzeniach
 
 Dziś gra działa tylko na jednym komputerze, bo klient ma wpisane adresy `localhost`. Po GGPG-18 będzie łączyć się z adresem,
 z którego otwarto stronę:
 
-- **DEV na komputerze:** zagrają urządzenia w tej samej sieci (np. `http://192.168.x.x`), jeśli przepuści je zapora Windows.
+- **Środowisko lokalne:** zagrają urządzenia w tej samej sieci (np. `http://192.168.x.x`), jeśli przepuści je zapora Windows.
 - **PROD:** zagra każdy przez internet.
 
 Wynika to z kodu i nie było jeszcze testowane. Wdrożenie nowej wersji przerywa trwające gry, bo lobby są w pamięci serwera.

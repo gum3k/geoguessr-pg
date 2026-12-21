@@ -150,7 +150,7 @@ Klient korzysta z serwera na dwa sposoby. Przez REST loguje się, pobiera lokacj
 
 == Środowisko techniczne i organizacja pracy
 
-- *Uruchamianie.* Skrypty `.bat` instalują zależności i otwierają dwa okna: serwer pod `nodemon` i serwer deweloperski Create React App. Działają tylko w systemie Windows i wymagają Node.js w wersji co najmniej 20 (przez `react-router-dom` 7) oraz lokalnego pliku z kluczem Google. Konfiguracja z adresem bazy (`app/.env`) leży w repozytorium. Wersję PostgreSQL w Supabase ustalimy przed wykonaniem kopii, a DEV dostanie tę samą wersję główną.
+- *Uruchamianie.* Skrypty `.bat` instalują zależności i otwierają dwa okna: serwer pod `nodemon` i serwer deweloperski Create React App. Działają tylko w systemie Windows i wymagają Node.js w wersji co najmniej 20 (przez `react-router-dom` 7) oraz lokalnego pliku z kluczem Google. Konfiguracja z adresem bazy (`app/.env`) leży w repozytorium. Wersję PostgreSQL w Supabase ustalimy przed wykonaniem kopii, a bazy w kontenerach dostaną tę samą wersję główną.
 - *Środowiska.* Istnieje tylko uruchomienie lokalne. Aplikacja nie ma środowiska produkcyjnego, a wszystkie lokalne kopie łączą się z tą samą bazą w Supabase. Błąd podczas pracy nad kodem może więc naruszyć wspólne dane.
 - *Wydania.* Nie ma numerów wersji, pipeline'u ani zapisu, jaka wersja u kogo działa. Nie ma też działających testów automatycznych, więc poprawność sprawdza się ręcznie.
 - *Zespół i zasady.* Kod powstał w projekcie grupowym między październikiem 2024 a majem 2025 (174 commity) i leży w publicznym repozytorium na GitHubie #link("https://github.com/geoguessr-pg/geoguessr-pg")[`geoguessr-pg/geoguessr-pg`]. Zmiany trafiają do gałęzi `main` przez pull requesty, a zadania są na tablicy Trello: GGPG i GGZESI dotyczą aplikacji, ZESI raportów. Dotąd autorzy scalali zmiany sami, bez recenzji. Od teraz każdą zmianę sprawdza inna osoba niż autor. Zmianę wprowadza trzyosobowy zespół B4, bez osobnego administratora.
@@ -240,7 +240,7 @@ To utrzymanie zapobiegawcze, czyli dostosowanie do standardów bez zmian funkcjo
 #show figure.where(kind: table): set block(breakable: false)
 == Różnice między DEV i PROD
 
-Na obu środowiskach działają te same obrazy #W(6, 19), rozpoznawane po skrócie (_digest_), który jednoznacznie wskazuje zawartość #Z("ghcr"). Konfiguracja jest oddzielona od kodu #Z("conf"). Zwykłe ustawienia podajemy jako zmienne środowiskowe, a dane poufne jako pliki montowane przez Docker Compose #Z("secrets"). DEV to osobny zestaw kontenerów na serwerze, wdrażany przez pipeline. Programista uruchamia ten sam zestaw także lokalnie. @srodowiska to pełna lista dozwolonych różnic.
+Na obu środowiskach działają te same obrazy #W(6, 19), rozpoznawane po skrócie (_digest_), który jednoznacznie wskazuje zawartość #Z("ghcr"). Konfiguracja jest oddzielona od kodu #Z("conf"). Zwykłe ustawienia podajemy jako zmienne środowiskowe, a dane poufne jako pliki montowane przez Docker Compose #Z("secrets"). DEV to wspólne środowisko na serwerze, na które wdraża pipeline. Do pracy nad kodem każdy uruchamia u siebie *środowisko lokalne*: ten sam zestaw kontenerów i konfigurację jak na DEV, ale pod adresem `localhost`. Nikt na nie nie wdraża, więc nie jest etapem procesu wydania. @srodowiska to pełna lista dozwolonych różnic.
 
 #figure(
   tabela(
@@ -248,7 +248,7 @@ Na obu środowiskach działają te same obrazy #W(6, 19), rozpoznawane po skróc
     table.header([*Element*], [*DEV*], [*PROD*]),
     [Baza danych], [PostgreSQL w kontenerze, dane testowe], [Supabase, dane użytkowników],
     [Połączenie z bazą], [sieć wewnętrzna Compose, bez TLS], [przez internet, z TLS i weryfikacją certyfikatu],
-    [Adres aplikacji i CORS], [osobny adres na serwerze (lokalnie `localhost`)], [publiczny adres, HTTPS],
+    [Adres aplikacji i CORS], [osobny adres na serwerze], [publiczny adres, HTTPS],
     [Dane poufne], [własne, tylko do testów], [własne, dostępne tylko przy wdrożeniu na PROD],
     [Uruchomienie wdrożenia], [automatycznie po scaleniu do `main`], [ręczne zatwierdzenie przez członka zespołu],
   ),
@@ -277,7 +277,7 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
   tabela(
     columns: (0.9cm, 1fr, 1.15fr),
     table.header([*Nr*], [*Kryterium*], [*Sposób pomiaru*]),
-    [K1], [Nowa osoba uruchamia zestaw DEV lokalnie w *≤ 10 minut*, mając Git, Docker, instrukcję, plik konfiguracji i klucz Google Maps.], [Pomiar czasu od klonowania repozytorium do ukończenia rundy gry jednoosobowej, na 2 komputerach.],
+    [K1], [Nowa osoba uruchamia środowisko lokalne w *≤ 10 minut*, mając Git, Docker, instrukcję, plik konfiguracji i klucz Google Maps.], [Pomiar czasu od klonowania repozytorium do ukończenia rundy gry jednoosobowej, na 2 komputerach.],
     [K2], [Na DEV i PROD działają *identyczne obrazy*, a różnice są tylko takie jak w @srodowiska[tabeli].], [Porównanie skrótów obrazów obu środowisk i przegląd plików konfiguracji.],
     [K3], [*3 kolejne* wdrożenia przechodzą od scalenia do działającego DEV na serwerze w *≤ 15 minut*, a na PROD trafiają bez ręcznych poleceń poza zatwierdzeniem.], [Czasy i logi z GitHub Actions.],
     [K4], [Aplikacja działa jak przed zmianą: *100%* scenariuszy regresji, które przechodziły wcześniej.], [Sześć scenariuszy: rejestracja, logowanie, gra jednoosobowa, gra dwóch graczy z upływem czasu, profil, historia. Wynik zapisujemy przed zmianą i porównujemy po niej na DEV i PROD. Na PROD używamy kont testowych i potem usuwamy ich dane.],
