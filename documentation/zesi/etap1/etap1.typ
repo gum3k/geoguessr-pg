@@ -31,7 +31,6 @@
 #let zrodla = (
   ("cra", [Create React App, _Adding Custom Environment Variables_], "https://create-react-app.dev/docs/adding-custom-environment-variables/"),
   ("proxy", [Socket.IO, _Behind a reverse proxy_], "https://socket.io/docs/v4/reverse-proxy/"),
-  ("nodes", [Socket.IO, _Using multiple nodes_], "https://socket.io/docs/v4/using-multiple-nodes/"),
   ("pgssl", [node-postgres, _SSL_], "https://node-postgres.com/features/ssl"),
   ("pgimg", [Docker Hub, _postgres, Official Image_], "https://hub.docker.com/_/postgres"),
   ("dump", [PostgreSQL, _pg\_dump_], "https://www.postgresql.org/docs/current/app-pgdump.html"),
@@ -112,7 +111,7 @@
   [*Kategorie*], table.cell(colspan: 3)[3b: zmiana aplikacji na wdrażaną w kontenerach; 4c: zarządzanie różnicami konfiguracji kontenerów między środowiskami],
 )
 
-Raport obejmuje sekcje 1, 2 i 6 z instrukcji projektu. Sekcje 3–5 (proces, realizacja, podsumowanie) powstaną w kolejnych etapach. Oznaczenie #W("n", "m") wskazuje część _n_ i slajd _m_ wykładu, a sama liczba w nawiasie to pozycja na liście źródeł.
+Raport obejmuje punkty 1, 2 i 6 z instrukcji projektu (tu sekcje 1–3). Punkty 3–5 (proces, realizacja, podsumowanie) powstaną w kolejnych etapach. Oznaczenie #W("n", "m") wskazuje część _n_ i slajd _m_ wykładu, a sama liczba w nawiasie to pozycja na liście źródeł.
 
 // ------------------------------------------------------------------ 1
 = Opis systemu
@@ -151,10 +150,10 @@ Klient korzysta z serwera na dwa sposoby. Przez REST loguje się, pobiera lokacj
 
 == Środowisko techniczne i organizacja pracy
 
-- *Uruchamianie.* Skrypty `.bat` instalują zależności i otwierają dwa okna: serwer pod `nodemon` i serwer deweloperski Create React App. Działają tylko w systemie Windows i wymagają zainstalowanego Node.js oraz lokalnych plików z konfiguracją i kluczem Google.
+- *Uruchamianie.* Skrypty `.bat` instalują zależności i otwierają dwa okna: serwer pod `nodemon` i serwer deweloperski Create React App. Działają tylko w systemie Windows i wymagają Node.js w wersji co najmniej 20 (przez `react-router-dom` 7) oraz lokalnego pliku z kluczem Google. Konfiguracja z adresem bazy (`app/.env`) leży w repozytorium. Wersję PostgreSQL w Supabase ustalimy przed wykonaniem kopii, a DEV dostanie tę samą wersję główną.
 - *Środowiska.* Istnieje tylko uruchomienie lokalne. Aplikacja nie ma środowiska produkcyjnego, a wszystkie lokalne kopie łączą się z tą samą bazą w Supabase. Błąd podczas pracy nad kodem może więc naruszyć wspólne dane.
 - *Wydania.* Nie ma numerów wersji, pipeline'u ani zapisu, jaka wersja u kogo działa. Nie ma też działających testów automatycznych, więc poprawność sprawdza się ręcznie.
-- *Zespół i zasady.* Kod powstał w projekcie grupowym między październikiem 2024 a majem 2025 (174 commity) i leży w publicznym repozytorium na GitHubie #link("https://github.com/gum3k/geoguessr-pg")[`gum3k/geoguessr-pg`]. Zmiany trafiają do gałęzi `main` przez pull requesty, a zadania są na tablicy Trello: GGPG i GGZESI dotyczą aplikacji, ZESI raportów. Zmiany w kodzie sprawdza inna osoba niż autor. Zmianę wprowadza trzyosobowy zespół B4, bez osobnego administratora.
+- *Zespół i zasady.* Kod powstał w projekcie grupowym między październikiem 2024 a majem 2025 (174 commity) i leży w publicznym repozytorium na GitHubie #link("https://github.com/geoguessr-pg/geoguessr-pg")[`geoguessr-pg/geoguessr-pg`]. Zmiany trafiają do gałęzi `main` przez pull requesty, a zadania są na tablicy Trello: GGPG i GGZESI dotyczą aplikacji, ZESI raportów. Dotąd autorzy scalali zmiany sami, bez recenzji. Od teraz każdą zmianę sprawdza inna osoba niż autor. Zmianę wprowadza trzyosobowy zespół B4, bez osobnego administratora.
 
 == Cechy systemu istotne dla zmiany <cechy>
 
@@ -164,13 +163,13 @@ Samo dopisanie plików `Dockerfile` nie wystarczy. @konsekwencje pokazuje cechy 
   tabela(
     columns: (3.2cm, 1fr, 1fr),
     table.header([*Cecha*], [*Stan obecny*], [*Konsekwencja dla zmiany*]),
-    [Stan gry w pamięci serwera], [Lobby, timery i sesje istnieją tylko w pamięci procesu.], [Wymiana kontenera kończy trwające gry. Może działać jedna instancja serwera, bo kilka wymagałoby m.in. kierowania gracza stale do tej samej #Z("nodes").],
+    [Stan gry w pamięci serwera], [Lobby, timery i sesje istnieją tylko w pamięci procesu.], [Wymiana kontenera kończy trwające gry. Może działać jedna instancja serwera, bo druga nie widziałaby lobby z pierwszej.],
     [Stałe połączenia], [Tryb wieloosobowy działa przez Socket.IO.], [Serwer pośredniczący (reverse proxy) musi przepuszczać zmianę protokołu na WebSocket #Z("proxy").],
     [Adresy wpisane w kod], [`localhost` występuje w 12 miejscach w 8 plikach klienta. Port i dozwolony adres (CORS) są wpisane w serwerze.], [Bez zmiany kodu obraz działałby tylko na komputerze lokalnym. Create React App wstawia zmienne środowiskowe podczas budowania #Z("cra"), więc adres nie może być zmienną klienta: potrzebne są ścieżki względne.],
-    [Baza danych], [Schematu nie ma w repozytorium. Serwer zawsze łączy się z bazą przez TLS.], [Pusty kontener PostgreSQL nie wystarczy. Trzeba pobrać schemat z obecnej bazy i umożliwić wyłączenie TLS w DEV #Z("pgssl", "dump").],
-    [Pliki map], [Gra potrzebuje ok. 8 MB plików CSV i miniatur. Obok leży ok. 150 MB plików roboczych generatora.], [Pliki robocze trzeba pominąć przy budowaniu obrazu (`.dockerignore`) #Z("best").],
-    [Zależności npm], [Pliki `package-lock.json` są pomijane przez git.], [Ten sam commit może dać różne obrazy. Pliki trzeba dodać do repozytorium i instalować przez `npm ci` #Z("npmci").],
-    [Dane poufne], [Aplikacja potrzebuje adresu bazy z hasłem, klucza podpisującego tokeny i klucza Google.], [Nie mogą trafić do obrazu ani repozytorium #W(5, 22). Każde środowisko dostaje własne wartości.],
+    [Baza danych], [Schematu nie ma w repozytorium. Serwer ma jedno połączenie z bazą, bez ponawiania. Zawsze używa TLS, ale nie weryfikuje certyfikatu (`rejectUnauthorized: false`).], [Pusty kontener PostgreSQL nie wystarczy. Trzeba pobrać schemat z obecnej bazy, dodać ponawianie połączenia, wyłączyć TLS w DEV i włączyć weryfikację certyfikatu na PROD #Z("pgssl", "dump").],
+    [Pliki map], [Gra potrzebuje ok. 8 MB plików CSV i miniatur. Obok leży ok. 150 MB plików roboczych generatora, w tym śledzone w git `points.csv` i `locations.html` (ok. 143 MB).], [Pliki robocze trzeba pominąć w `.dockerignore` (`**/points.csv`, `**/locations.html`), zostawiając `locations.csv` #Z("best").],
+    [Zależności npm], [Pliki `package-lock.json` są pomijane przez git. `@testing-library/react` 13 wymaga Reacta 18, a projekt używa 19.], [Ten sam commit może dać różne obrazy. Pliki trzeba dodać do repozytorium i instalować przez `npm ci` #Z("npmci"), w kliencie z opcją `legacy-peer-deps`, bo inaczej instalacja kończy się błędem ERESOLVE.],
+    [Dane poufne], [Aplikacja potrzebuje adresu bazy z hasłem, klucza podpisującego tokeny i klucza Google. Adres bazy z hasłem jest w repozytorium, a `JWT_SECRET` nie jest ustawiony, więc działa domyślna wartość z kodu.], [Nie mogą trafić do obrazu ani repozytorium #W(5, 22). Ujawnione hasło do bazy wymieniamy od razu, a przed wdrożeniem na PROD usuwamy domyślny `JWT_SECRET`. Każde środowisko dostaje własne. Klucz Google i tak trafia do przeglądarki, więc chronią go ograniczenia #Z("gmaps").],
   ),
   caption: [Cechy systemu i ich wpływ na zmianę],
 ) <konsekwencje>
@@ -193,7 +192,7 @@ To utrzymanie zapobiegawcze, czyli dostosowanie do standardów bez zmian funkcjo
 
 #figure(
   kind: image,
-  box(width: 16cm, height: 5.9cm, move(dy: -0.55cm, box(width: 16cm, height: 6.5cm, {
+  box(width: 16cm, height: 7.1cm, move(dy: -0.55cm, box(width: 16cm, height: 7.65cm, {
     pole(0, 0.55, 2.2, 1.2, [*Commit* \ w `main`], kolor: szary)
     pole(3.1, 0.55, 3.6, 1.2, [*GitHub Actions* \ budowa, testy, skan], kolor: niebieski)
     pole(7.6, 0.55, 3.5, 1.2, [*Rejestr obrazów* \ klient i serwer, wersja _v_], kolor: niebieski)
@@ -207,8 +206,12 @@ To utrzymanie zapobiegawcze, czyli dostosowanie do standardów bez zmian funkcjo
       pole(x + 5.4, 3.6, 1.95, 1.4, baza, kolor: zielony)
       linia(x + 2.25, 4.3, x + 2.85, 4.3)
       linia(x + 4.8, 4.3, x + 5.4, 4.3)
-      pole(x + 0.3, 5.35, 7.05, 0.8, if x == 0 [konfiguracja i sekrety DEV] else [konfiguracja i sekrety PROD], kolor: rgb("#fff6dc"), kreska: "dashed")
+      pole(x + 2.85, 5.35, 4.5, 0.8, if x == 0 [konfiguracja i sekrety DEV] else [konfiguracja i sekrety PROD], kolor: rgb("#fff6dc"), kreska: "dashed")
+      linia(x + 1.27, 6.85, x + 1.27, 5.0)
     }
+    pole(0.3, 6.85, 10.35, 0.75, [*Gracz* (przeglądarka)], kolor: szary)
+    pole(12.3, 6.85, 3.4, 0.75, [*Google Maps*], kolor: zielony)
+    linia(10.65, 7.22, 12.3, 7.22)
     linia(8.2, 1.75, 5.2, 2.75)
     linia(10.4, 1.75, 11.9, 2.75)
     opis(2.9, 2.05, 3.5, [automatycznie], gdzie: center)
@@ -219,31 +222,33 @@ To utrzymanie zapobiegawcze, czyli dostosowanie do standardów bez zmian funkcjo
 
 == Zmieniane elementy
 
+#show figure.where(kind: table): set block(breakable: true)
 @luki to analiza luk #W(6, 12): porównanie stanu obecnego z docelowym i wynikające z niego działania.
 
 #figure(
   tabela(
     columns: (2cm, 1fr, 1.25fr, 1.35fr),
     table.header([*Warstwa*], [*Stan obecny*], [*Stan docelowy*], [*Działanie*]),
-    [Aplikacja], [Adresy, port, CORS i TLS wpisane w kod], [Ustawienia podawane z zewnątrz, klient używa ścieżek względnych], [*Zmienić:* konfiguracja serwera, 12 adresów w kliencie. *Dodać:* adres kontrolny (_health check_)],
+    [Aplikacja], [Adresy, port, CORS i TLS wpisane w kod], [Ustawienia podawane z zewnątrz, klient używa ścieżek względnych], [*Zmienić:* konfiguracja serwera, 12 adresów w kliencie. *Dodać:* adres kontrolny (_health check_), który sprawdza też bazę],
     [Dane], [Schemat tylko w Supabase, jedna baza dla wszystkich], [Schemat w repozytorium, osobna baza DEV z danymi testowymi, baza Supabase tylko dla PROD], [*Dodać:* skrypt tworzący schemat w kontenerze DEV #Z("pgimg"). *Utrzymać:* schemat i dane w Supabase],
     [Technologia], [Node.js instalowany ręcznie, skrypty `.bat`], [Dwa obrazy Docker i Docker Compose: część wspólna i osobny plik dla środowiska #Z("merge")], [*Dodać:* wieloetapowe `Dockerfile` #Z("multi"), pliki Compose, `.dockerignore`. *Usunąć:* skrypty `.bat`, dopiero po udanej zmianie],
-    [Proces], [Brak wersji, testów i pipeline'u], [GitHub Actions: budowa, testy, skan, DEV, zatwierdzenie, PROD], [*Dodać:* pipeline, test kontrolny po wdrożeniu, wycofanie wersji, instrukcja dla zespołu],
+    [Proces], [Brak wersji, testów i pipeline'u], [GitHub Actions: budowa, testy, skan, DEV, zatwierdzenie, PROD], [*Dodać:* podstawowe testy automatyczne serwera, pipeline, test kontrolny po wdrożeniu, wycofanie wersji, instrukcja dla zespołu],
   ),
   caption: [Analiza luk],
 ) <luki>
 
+#show figure.where(kind: table): set block(breakable: false)
 == Różnice między DEV i PROD
 
-Na obu środowiskach działają te same obrazy #W(6, 19), rozpoznawane po skrócie (_digest_), który jednoznacznie wskazuje zawartość #Z("ghcr"). Konfiguracja jest oddzielona od kodu #Z("conf"). Zwykłe ustawienia podajemy jako zmienne środowiskowe, a dane poufne jako pliki montowane przez Docker Compose #Z("secrets"). @srodowiska to pełna lista dozwolonych różnic.
+Na obu środowiskach działają te same obrazy #W(6, 19), rozpoznawane po skrócie (_digest_), który jednoznacznie wskazuje zawartość #Z("ghcr"). Konfiguracja jest oddzielona od kodu #Z("conf"). Zwykłe ustawienia podajemy jako zmienne środowiskowe, a dane poufne jako pliki montowane przez Docker Compose #Z("secrets"). DEV to osobny zestaw kontenerów na serwerze, wdrażany przez pipeline. Programista uruchamia ten sam zestaw także lokalnie. @srodowiska to pełna lista dozwolonych różnic.
 
 #figure(
   tabela(
     columns: (4cm, 1fr, 1fr),
     table.header([*Element*], [*DEV*], [*PROD*]),
     [Baza danych], [PostgreSQL w kontenerze, dane testowe], [Supabase, dane użytkowników],
-    [Połączenie z bazą], [sieć wewnętrzna Compose, bez TLS], [przez internet, z TLS],
-    [Adres aplikacji i CORS], [adres lokalny], [publiczny adres, HTTPS],
+    [Połączenie z bazą], [sieć wewnętrzna Compose, bez TLS], [przez internet, z TLS i weryfikacją certyfikatu],
+    [Adres aplikacji i CORS], [osobny adres na serwerze (lokalnie `localhost`)], [publiczny adres, HTTPS],
     [Dane poufne], [własne, tylko do testów], [własne, dostępne tylko przy wdrożeniu na PROD],
     [Uruchomienie wdrożenia], [automatycznie po scaleniu do `main`], [ręczne zatwierdzenie przez członka zespołu],
   ),
@@ -257,30 +262,29 @@ Zatwierdzanie wdrożeń i osobne sekrety zapewniają środowiska GitHub (_enviro
 *Poza zakresem* są: nowe funkcje i błędy rozgrywki, zmiana schematu bazy PROD, wiele instancji serwera, Kubernetes oraz wdrażanie bez przerwy. Nie tworzymy też środowiska STAGING. Mamy jedno środowisko produkcyjne i niewielki system, więc testy wydania wykonamy na DEV. Ceną jest to, że połączenie z Supabase sprawdzimy dopiero na PROD.
 
 *Założenia:*
-- Obecna baza Supabase staje się bazą PROD, a programiści przestają używać jej do pracy lokalnej.
-- Przed pierwszym wdrożeniem na PROD wykonamy własną kopię bazy.
-- Wycofanie polega na ponownym uruchomieniu poprzednich obrazów #Z("rel"). Schemat PROD się nie zmienia, więc nie wymaga ono cofania danych.
+- Obecna baza Supabase staje się bazą PROD, a programiści przestają używać jej do pracy lokalnej. Nie sprawdziliśmy jeszcze, czy projekt działa i czy da się zrobić kopię. Jeśli nie, utworzymy nową bazę ze schematem odtworzonym z zapytań w kodzie.
+- Przed każdym wdrożeniem na PROD wykonamy własną kopię bazy.
+- Wycofanie polega na ponownym uruchomieniu poprzednich obrazów #Z("rel"). Schemat PROD się nie zmienia, więc nie wymaga ono cofania danych. Utracone dane odtwarzamy z kopii.
 - Wdrożenie może przerwać trwające gry, dlatego na PROD wykonujemy je w zapowiedzianym oknie.
-- Miejsce uruchomienia PROD (serwer z Dockerem) wybierzemy w Etapie 2. Kryteria sukcesu od tego nie zależą.
+- Miejsce uruchomienia PROD (serwer z Dockerem) wybierzemy w Etapie 2. Na tym serwerze działa też DEV, więc bez niego nie zmierzymy K2–K8. Jeśli serwera nie będzie, uruchomimy DEV i PROD jako dwa osobne zestawy kontenerów na jednym komputerze i tam zmierzymy te kryteria. Pipeline nie wdroży wtedy obrazów sam, więc K3 spełnimy tylko częściowo.
 
 == Kryteria sukcesu
 
-Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spełnione. Wartości progowe są celami przyjętymi przez zespół. Kryteria K3 i K5 nawiązują do miar DORA: czasu realizacji zmiany i czasu odtworzenia po nieudanym wdrożeniu #Z("dora") #W(6, 21).
+Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spełnione. Wartości progowe są celami przyjętymi przez zespół, a obecne czasy uruchomienia i wdrożenia zmierzymy przed zmianą. K5 nawiązuje do miary DORA: czasu odtworzenia po nieudanym wdrożeniu #Z("dora") #W(6, 21). K3 mierzy tylko czas do DEV, więc nie jest miarą DORA, która sięga produkcji.
 
-#show figure.where(kind: table): set block(breakable: true)
 #figure(
   tabela(
     columns: (0.9cm, 1fr, 1.15fr),
     table.header([*Nr*], [*Kryterium*], [*Sposób pomiaru*]),
-    [K1], [Nowa osoba uruchamia DEV w *≤ 10 minut*, mając tylko Git i Docker oraz instrukcję.], [Pomiar czasu od klonowania repozytorium do zalogowania w grze, na 2 komputerach.],
+    [K1], [Nowa osoba uruchamia zestaw DEV lokalnie w *≤ 10 minut*, mając Git, Docker, instrukcję, plik konfiguracji i klucz Google Maps.], [Pomiar czasu od klonowania repozytorium do ukończenia rundy gry jednoosobowej, na 2 komputerach.],
     [K2], [Na DEV i PROD działają *identyczne obrazy*, a różnice są tylko takie jak w @srodowiska[tabeli].], [Porównanie skrótów obrazów obu środowisk i przegląd plików konfiguracji.],
-    [K3], [*3 kolejne* wdrożenia przechodzą od scalenia do działającego DEV w *≤ 15 minut*, a na PROD trafiają bez ręcznych poleceń poza zatwierdzeniem.], [Czasy i logi z GitHub Actions.],
-    [K4], [Aplikacja działa jak przed zmianą: *100%* scenariuszy regresji, które przechodziły wcześniej.], [Ta sama lista scenariuszy przed zmianą oraz po niej na DEV i PROD: rejestracja, logowanie, gra jednoosobowa, gra dwóch graczy z upływem czasu, profil, historia.],
+    [K3], [*3 kolejne* wdrożenia przechodzą od scalenia do działającego DEV na serwerze w *≤ 15 minut*, a na PROD trafiają bez ręcznych poleceń poza zatwierdzeniem.], [Czasy i logi z GitHub Actions.],
+    [K4], [Aplikacja działa jak przed zmianą: *100%* scenariuszy regresji, które przechodziły wcześniej.], [Sześć scenariuszy: rejestracja, logowanie, gra jednoosobowa, gra dwóch graczy z upływem czasu, profil, historia. Wynik zapisujemy przed zmianą i porównujemy po niej na DEV i PROD. Na PROD używamy kont testowych i potem usuwamy ich dane.],
     [K5], [Powrót do poprzedniej wersji trwa *≤ 5 minut*.], [Próba na DEV i na PROD: czas od uruchomienia wycofania do zaliczonego testu kontrolnego.],
-    [K6], [Błędna wersja *nie trafia na PROD*.], [Celowe wdrożenie wersji, która nie łączy się z bazą: pipeline ma się zatrzymać na DEV.],
+    [K6], [Błędna wersja *nie trafia na PROD*.], [Celowe wdrożenie wersji, która nie łączy się z bazą: adres kontrolny zgłasza błąd, a pipeline zatrzymuje się na DEV.],
     [K7], [Przerwa w działaniu PROD podczas wdrożenia trwa *≤ 2 minuty*.], [Odpytywanie adresu kontrolnego co 5 sekund w czasie wdrożenia.],
-    [K8], [Żadne dane PROD *nie giną*.], [Liczba wierszy w 5 tabelach przed i po wdrożeniu oraz wycofaniu, przy zatrzymanym ruchu.],
-    [K9], [*0 danych poufnych* w obrazach i w plikach dodanych w ramach zmiany.], [Skan Gitleaks i Trivy w pipeline #Z("gitleaks", "trivy").],
+    [K8], [Żadne dane PROD *nie giną ani się nie zmieniają*.], [Liczba wierszy i suma kontrolna zawartości 5 tabel przed i po wdrożeniu oraz wycofaniu, przy zatrzymanym ruchu.],
+    [K9], [*0 danych poufnych* w obrazach i plikach repozytorium, a ujawnione wcześniej *nie działają*.], [Skan Gitleaks i Trivy w pipeline #Z("gitleaks", "trivy"), próba użycia starych wartości.],
   ),
   caption: [Mierzalne kryteria sukcesu],
 ) <sukces>
@@ -288,9 +292,9 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
 == Kryteria niepowodzenia
 
 *Pojedyncze wdrożenie jest nieudane* i wycofujemy je od razu, gdy:
-- nowa wersja nie zgłosi gotowości w ciągu 2 minut od uruchomienia #Z("start"),
+- nowa wersja nie zgłosi gotowości #Z("start") w ciągu 2 minut od uruchomienia (próg przyjęty przez zespół),
 - nie przejdzie test kontrolny albo którykolwiek scenariusz z K4,
-- wystąpi utrata danych lub ujawnienie danych poufnych.
+- wystąpi utrata danych (wtedy odtwarzamy je też z kopii) lub ujawnienie danych poufnych (wtedy je wymieniamy).
 
 *Cała zmiana jest nieudana*, gdy do końca projektu nie uda się spełnić któregoś z kryteriów K2, K4, K5, K6, K8 lub K9. Dotyczą one poprawności, danych i możliwości powrotu, więc bez nich nowy proces byłby gorszy od obecnego. Wracamy wtedy do uruchamiania skryptami `.bat`, które do tego czasu zostają w repozytorium, a przyczyny opisujemy w raporcie końcowym.
 
@@ -298,15 +302,14 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
 
 == Wykorzystanie AI
 
-Przy analizie kodu i przygotowaniu tego raportu korzystaliśmy z narzędzia Claude Code. Zamierzamy używać go także przy tworzeniu plików Dockera i pipeline'u. Sama aplikacja i proces wdrażania nie zależą od AI. Zmiany w kodzie przegląda i scala człowiek, on też zatwierdza wdrożenie na PROD. Wpływ AI na ryzyko i sposób weryfikacji opiszemy w Etapie 2.
+Przy analizie kodu i przygotowaniu tego raportu korzystaliśmy z narzędzia Claude Code. Zamierzamy używać go także przy tworzeniu plików Dockera i pipeline'u. Sama aplikacja i proces wdrażania nie zależą od AI. Od teraz każdą zmianę w kodzie, także od AI, przegląda osoba inna niż autor, a człowiek zatwierdza wdrożenie na PROD. Wpływ AI na ryzyko i sposób weryfikacji opiszemy w Etapie 2.
 
-// ------------------------------------------------------------------ 6
-#counter(heading).update(5)
+// ------------------------------------------------------------------ 3
 = Materiały źródłowe
 
 *Materiały przedmiotu* (A. Wardziński, _Zarządzanie ewolucją systemów informacyjnych_, Politechnika Gdańska, 2026): instrukcja projektu oraz wykłady W1 Wprowadzenie, W4 Automatyzacja, W5 Infrastruktura, W6 Wdrożenia systemów, W7 Eksploatacja.
 
-*System:* kod źródłowy w repozytorium #link("https://github.com/gum3k/geoguessr-pg")[`gum3k/geoguessr-pg`], stan gałęzi `main` z 29.05.2025.
+*System:* kod źródłowy w repozytorium #link("https://github.com/geoguessr-pg/geoguessr-pg")[`geoguessr-pg/geoguessr-pg`], stan gałęzi `main` z 29.05.2025.
 
 *Dokumentacja techniczna* (dostęp: #data):
 #{
