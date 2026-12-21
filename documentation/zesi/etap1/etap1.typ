@@ -270,6 +270,7 @@ Zatwierdzanie wdrożeń i osobne sekrety zapewniają środowiska GitHub (_enviro
 
 == Kryteria sukcesu
 
+#show figure.where(kind: table): set block(breakable: true)
 Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spełnione. Wartości progowe są celami przyjętymi przez zespół, a obecne czasy uruchomienia i wdrożenia zmierzymy przed zmianą. K5 nawiązuje do miary DORA: czasu odtworzenia po nieudanym wdrożeniu #Z("dora") #W(6, 21). K3 mierzy tylko czas do DEV, więc nie jest miarą DORA, która sięga produkcji.
 
 #figure(
@@ -302,7 +303,7 @@ Zmiana kończy się sukcesem, gdy *wszystkie* kryteria z @sukces[tabeli] są spe
 
 == Wykorzystanie AI
 
-Przy analizie kodu i przygotowaniu tego raportu korzystaliśmy z narzędzia Claude Code. Zamierzamy używać go także przy tworzeniu plików Dockera i pipeline'u. Sama aplikacja i proces wdrażania nie zależą od AI. Od teraz każdą zmianę w kodzie, także od AI, przegląda osoba inna niż autor, a człowiek zatwierdza wdrożenie na PROD. Wpływ AI na ryzyko i sposób weryfikacji opiszemy w Etapie 2.
+Korzystamy z generatywnej sztucznej inteligencji. Na tym etapie służyła do wyszukiwania informacji oraz poprawy wyglądu dokumentu. Docelowo wspomoże też ewolucję systemu i jego konteneryzację. Każdą zmianę przygotowaną z jej pomocą najpierw sprawdza autor, a potem w pull requeście inna osoba. Wdrożenie na PROD zatwierdza człowiek, a sama aplikacja i proces wdrażania nie zależą od AI. Wpływ AI na ryzyko opiszemy w Etapie 2.
 
 // ------------------------------------------------------------------ 3
 = Materiały źródłowe
