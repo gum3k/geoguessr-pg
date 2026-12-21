@@ -1,6 +1,7 @@
-// Raport ZESI, zespół B4. Kompilacja: typst compile etap1.typ
-#let wersja = "1.0"
-#let data = "20.12.2026"
+// Raport ZESI, zespół B4. Kompilacja: typst compile GeoguessrPG_Etap_1.typ
+#let wersja = "1.1"
+#let data = "21.12.2026"
+#let dostep = "20.12.2026" // dostęp do źródeł internetowych
 
 #set document(title: "Konteneryzacja aplikacji GeoGuessr-PG, Etap 1", author: "Zespół B4")
 #set page(
@@ -312,7 +313,7 @@ Korzystamy z generatywnej sztucznej inteligencji. Na tym etapie służyła do wy
 
 *System:* kod źródłowy w repozytorium #link("https://github.com/geoguessr-pg/geoguessr-pg")[`geoguessr-pg/geoguessr-pg`], stan gałęzi `main` z 29.05.2025.
 
-*Dokumentacja techniczna* (dostęp: #data):
+*Dokumentacja techniczna* (dostęp: #dostep):
 #{
   // Język angielski, bo polskie reguły powtarzają łącznik przy łamaniu adresów.
   set text(size: 9pt, lang: "en", hyphenate: false)
